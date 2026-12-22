@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unhook</title>
+<meta name="claude:search" content="Unhook is a 3D browser game of bent-wire disentanglement puzzles, the metal brain teasers you pull apart by hand. Players grab, turn and slide solid steel pieces in full 3D through 16 levels from easy to fiendish, with hints, undo and a fine-control pad. Polished metal wires on bold yellow, orange, red and plum backdrops.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js"}}</script>
+</head>
+<body data-screen="home">
+<main id="home">
+  <header class="hero">
+    <div class="hero-text">
+      <h1>Unhook</h1>
+      <p>Sixteen steel puzzles, solid all the way through. Grab a piece, turn it any way you like, and find the way out.</p>
+      <div class="row">
+        <button class="primary" id="play">Play</button>
+        <span id="progress"></span>
+      </div>
+    </div>
+    <canvas id="heroArt" aria-hidden="true"></canvas>
+  </header>
+  <div id="tiers"></div>
+  <footer>
+    <p>Every puzzle was solved by a program playing under the same physics as you, so there is always a way out. Later puzzles are the ones it found hardest.</p>
+    <label class="check"><input type="checkbox" id="openAll"> Open every puzzle now</label>
+  </footer>
+</main>
+
+<section id="game" hidden aria-label="Puzzle">
+  <canvas id="stage" tabindex="0" aria-label="3D puzzle. Drag a piece to move it, right-drag to turn it, drag the background to look around."></canvas>
+  <svg id="tether" aria-hidden="true"><line/><circle r="5"/></svg>
+  <div class="top">
+    <button id="back" class="chip" aria-label="All puzzles"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span>Puzzles</span></button>
+    <div class="title"><h2 id="name"></h2><p id="meta"></p></div>
+    <div class="row">
+      <button id="restart" class="chip" aria-label="Restart puzzle"><svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2.2-5.1M5 4v4h4"/></svg></button>
+      <button id="settingsBtn" class="chip" aria-label="Settings" aria-expanded="false" aria-controls="settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></button>
+    </div>
+  </div>
+
+  <div id="settings" class="panel" hidden>
+    <h3>Settings</h3>
+    <fieldset id="finish"><legend>Metal</legend></fieldset>
+    <label class="check"><input type="checkbox" id="sound"> Sound</label>
+    <label class="check"><input type="checkbox" id="contacts"> Mark where metal touches</label>
+    <button id="solve" class="plain">Show me the whole solution</button>
+    <h3>Controls</h3>
+    <dl>
+      <dt>Drag a piece</dt><dd>Move it</dd>
+      <dt>Right-drag or Shift-drag</dt><dd>Turn it</dd>
+      <dt>Scroll while dragging</dt><dd>Push away or pull closer</dd>
+      <dt>Drag the background</dt><dd>Look around</dd>
+      <dt>Two fingers on a piece</dt><dd>Turn, twist, push and pull</dd>
+      <dt>Arrows, Shift+arrows</dt><dd>Nudge, turn</dd>
+      <dt>[ and ], comma and full stop</dt><dd>Depth, roll</dd>
+      <dt>Tab, Z, Y, H, F, C</dt><dd>Next piece, undo, redo, hint, grip, reset view</dd>
+    </dl>
+  </div>
+
+  <ol id="coach" hidden></ol>
+  <p id="toast" role="status" aria-live="polite"></p>
+
+  <div id="pad" class="panel" hidden aria-label="Fine control"></div>
+
+  <div class="dock">
+    <div class="seg" role="radiogroup" aria-label="What dragging does">
+      <button id="modeMove" role="radio" aria-checked="true"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg>Move</button>
+      <button id="modeTurn" role="radio" aria-checked="false"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.5-5.8M20 3v5h-5"/></svg>Turn</button>
+    </div>
+    <button id="grip" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v9H5z"/></svg><span>Loose grip</span></button>
+    <button id="padBtn" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 4v5M12 15v5M4 12h5M15 12h5"/><circle cx="12" cy="12" r="1.6"/></svg>Fine</button>
+    <button id="undo"><svg viewBox="0 0 24 24"><path d="M9 6L4 11l5 5M4 11h10a5 5 0 0 1 0 10h-3"/></svg>Undo</button>
+    <button id="redo"><svg viewBox="0 0 24 24"><path d="M15 6l5 5-5 5M20 11H10a5 5 0 0 0 0 10h3"/></svg>Redo</button>
+    <button id="hint" class="primary"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5.9 1.2.9 2h5.200c0-.8.3-1.500.9-2A6 6 0 0 0 12 3z"/></svg><span>Hint</span></button>
+  </div>
+
+  <div id="win" class="panel" hidden>
+    <h2 id="winTitle"></h2>
+    <p id="winText"></p>
+    <div class="row"><button id="next" class="primary">Next puzzle</button><button id="again" class="plain">Play again</button><button id="all" class="plain">All puzzles</button></div>
+  </div>
+</section>
+<div id="trouble" class="panel" role="alert" hidden><h2>The 3D view stopped</h2><p>Your browser could not start its 3D graphics (WebGL). Reloading usually fixes it. If not, check that hardware acceleration is on.</p><button id="reload" class="primary">Reload</button></div>
+<noscript>This game needs JavaScript and WebGL.</noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

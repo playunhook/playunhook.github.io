@@ -1,0 +1,10 @@
+{
+  "name": "untangle-steel-puzzles",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "solve": "node tools/solve.mjs",
+    "serve": "node tools/serve.mjs"
+  }
+}
