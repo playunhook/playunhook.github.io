@@ -3,6 +3,8 @@
 Sixteen 3D bent-wire puzzles for the browser. Grab a steel piece, turn it any way you like, and work it free.
 No build step, no server, no accounts: it is a folder of static files.
 
+**Play it: https://playunhook.github.io**
+
 ## Play locally
 
     node tools/serve.mjs        # http://localhost:5178

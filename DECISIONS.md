@@ -30,3 +30,8 @@ centreline cannot cross another. A test links two closed rings and yanks them 4,
 ## 2026-12-22: Plain modules, no build step
 **Decision:** native ES modules, Three.js 0.180.0 pinned from jsDelivr.
 **Why:** free static hosting, and Node can import the same engine file for tests. **Rejected:** a bundler, which adds a step and hides the source.
+
+## 2026-12-22: Two repos, one push
+**Decision:** the source lives in `chetanchandane/unhook`; `playunhook/playunhook.github.io` is a mirror that serves https://playunhook.github.io. `origin` pushes to both.
+**Why:** a short, free address, with the source still on the author's own profile. **Limit:** saved progress belongs to one web address, so moving again resets players.
+**Rejected:** a paid domain (cost), Cloudflare Pages (another account), moving the repo into the organisation (leaves the profile).

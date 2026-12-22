@@ -8,3 +8,4 @@
 - Changing a shape or an engine constant invalidates stored solutions: rebuild the levels that use it and run the tests.
 - Saved progress lives in localStorage under `unhook.v1`, keyed by level id. Keep the ids stable.
 - `requestAnimationFrame` stops in a hidden tab; `tools/playtest.js` drives frames by hand for that reason.
+- Live at https://playunhook.github.io. `origin` has two push URLs, `chetanchandane/unhook` (source) and `playunhook/playunhook.github.io` (the site), so one push deploys. A fresh clone needs the second added: `git remote set-url --add --push origin <url>` once for each.
